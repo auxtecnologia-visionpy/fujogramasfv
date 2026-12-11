@@ -1,0 +1,47 @@
+# Publica la carpeta web/ en GitHub Pages.
+# La dirección del servicio de datos NO está en el repositorio: se toma de la
+# variable del repositorio API_URL (Settings → Secrets and variables → Actions → Variables).
+name: Publicar sitio
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Escribir config.js con la dirección del servicio
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          API_URL="$(printf '%s' "$API_URL" | tr -d '[:space:]')"
+          if [ -z "$API_URL" ]; then
+            echo "::warning::Falta la variable API_URL (pestaña Variables, no Secrets): el sitio se publica sin conexión al servicio de datos."
+          elif ! printf '%s' "$API_URL" | grep -Eq '^https://script\.google\.com/(a/macros/[A-Za-z0-9.-]+|macros)/s/[A-Za-z0-9_-]+/exec$'; then
+            echo "::error::API_URL debe ser la URL de la aplicación web de Apps Script, terminada en /exec (no /dev). Valor recibido: $API_URL"
+            exit 1
+          fi
+          printf "/* Generado al publicar. */\nwindow.FLUJO_CONFIG = {\n  apiUrl: '%s',\n};\n" "$API_URL" > web/config.js
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deploy
+        uses: actions/deploy-pages@v4
