@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#05498c">
+<title>Visor de flujogramas · Fundación Visión</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/atkinson-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/atkinson-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-pantalla="cargando">
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<!-- ============ Ingreso ============ -->
+<section id="vLogin" class="login" hidden aria-labelledby="loginTitle">
+  <div>
+    <div class="login-card">
+      <img class="logo" src="assets/logo.png" alt="Fundación Visión" width="158" height="58">
+      <h1 id="loginTitle">Visor de flujogramas</h1>
+      <p class="lead">Procesos institucionales</p>
+      <form id="fLogin" novalidate>
+        <div id="loginMsg" class="callout error" role="alert" hidden></div>
+        <div class="field">
+          <label for="lUsuario">Usuario</label>
+          <input id="lUsuario" class="input" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="lClave">Contraseña</label>
+          <div class="pass">
+            <input id="lClave" class="input" type="password" name="password" autocomplete="current-password" required>
+            <button type="button" class="iconbtn" id="lVer" aria-label="Mostrar la contraseña" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="lRecordar"> Mantener la sesión iniciada en este equipo</label>
+        <button class="btn btn-primary btn-block" type="submit" id="lEntrar">Ingresar</button>
+        <p class="login-help">¿No tenés usuario u olvidaste tu contraseña?<br>Pedíselo a un administrador del sistema.</p>
+      </form>
+    </div>
+    <p class="login-foot"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Acceso restringido al personal autorizado</p>
+  </div>
+</section>
+
+<!-- ============ Sitio sin configurar ============ -->
+<section id="vSinConfig" class="screen-msg" hidden>
+  <div class="box">
+    <h1>El sitio todavía no está conectado</h1>
+    <p>Falta indicar la dirección del servicio de datos (Google Apps Script). En el repositorio de GitHub, creá la variable <code>API_URL</code> en <b>Settings → Secrets and variables → Actions → Variables</b> y volvé a publicar. Los pasos completos están en el archivo README.</p>
+  </div>
+</section>
+
+<!-- ============ Aplicación ============ -->
+<div id="vApp" hidden style="display:contents">
+  <header class="top">
+    <a class="brand" href="#/" aria-label="Inicio: Visor de flujogramas">
+      <img src="assets/logo.png" alt="Fundación Visión" width="114" height="42">
+      <span class="brand-text"><span class="eyebrow">Procesos institucionales</span><b>Flujogramas</b></span>
+    </a>
+    <div class="gsearch" role="search">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>
+      <label for="q" class="sr-only">Buscar flujogramas y carpetas</label>
+      <input id="q" type="search" placeholder="Buscar flujogramas y carpetas…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qList" aria-autocomplete="list">
+      <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+      <ul id="qList" class="gresults" role="listbox" aria-label="Resultados de la búsqueda" hidden></ul>
+    </div>
+    <div class="user">
+      <button class="userbtn" id="userBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="userMenu">
+        <span class="avatar" id="uAvatar" aria-hidden="true"></span><span class="u-name" id="uNombre"></span><span class="role-chip" id="uRol"></span>
+      </button>
+      <div class="menu" id="userMenu" role="menu" hidden>
+        <div class="m-head"><b id="mNombre"></b><span id="mDetalle"></span></div>
+        <button role="menuitem" data-act="refrescar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v6h-6M4 20v-6h6M5.6 9a7 7 0 0 1 12.3-2.3L20 10M4 14l2.1 3.3A7 7 0 0 0 18.4 15"/></svg>Actualizar la lista de archivos</button>
+        <hr>
+        <button role="menuitem" class="danger" data-act="salir"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 17l5-5-5-5M15 12H3"/></svg>Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- explorador de carpetas -->
+    <section id="vExplorar" class="wrap" hidden></section>
+
+    <!-- visor de un flujograma -->
+    <section id="vVisor" class="viewer" hidden>
+      <div class="vbar">
+        <div class="vtitle">
+          <a class="iconbtn" id="vVolver" href="#/" aria-label="Volver a la carpeta"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+          <div class="vtitle-text">
+            <nav class="crumbs" aria-label="Ubicación" id="vCrumbs"></nav>
+            <h1 id="vTitulo"></h1>
+          </div>
+        </div>
+        <select id="vDiagrama" class="diagsel" aria-label="Diagrama dentro del archivo" hidden></select>
+        <nav class="tabs" role="tablist" aria-label="Forma de ver el proceso" id="vTabs">
+          <button class="tab" role="tab" id="tab-resumen" data-view="resumen" aria-selected="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg>Resumen</button>
+          <button class="tab" role="tab" id="tab-completo" data-view="completo" aria-selected="false" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Completo</button>
+          <button class="tab" role="tab" id="tab-lupa" data-view="lupa" aria-selected="false" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M11 8v6M8 11h6"/></svg>Lupa</button>
+          <button class="tab" role="tab" id="tab-pasos" data-view="pasos" aria-selected="false" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg>Paso a paso</button>
+        </nav>
+        <div class="vactions" id="vAcciones"></div>
+      </div>
+      <div class="print-head"><img src="assets/logo.png" alt=""><b id="printTitle"></b></div>
+      <div id="vEstado" class="vstate" hidden></div>
+      <section id="summary" class="summary" role="tabpanel" aria-labelledby="tab-resumen" hidden></section>
+      <section id="workspace" class="workspace" role="tabpanel" hidden>
+        <div id="stage" class="stage" tabindex="0" aria-label="Diagrama del proceso. Usá + y − para acercar o alejar, y las flechas para moverte.">
+          <div class="toolbar" id="toolbar"></div>
+          <svg id="dg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Flujograma">
+            <defs>
+              <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse" style="overflow:visible"><path d="M0 0L10 5L0 10z" fill="#5a6b7e" transform="scale(1.4) translate(-3.5 -1.5)"/></marker>
+              <marker id="ar-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse" style="overflow:visible"><path d="M0 0L10 5L0 10z" fill="#2c7fa8" transform="scale(1.6) translate(-4.4 -1.9)"/></marker>
+              <marker id="ar-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse" style="overflow:visible"><path d="M0 0L10 5L0 10z" fill="#05498c" transform="scale(1.8) translate(-5 -2.2)"/></marker>
+              <marker id="ar-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse" style="overflow:visible"><path d="M0 0L10 5L0 10z" fill="#b3261e" transform="scale(1.4) translate(-3.5 -1.5)"/></marker>
+            </defs>
+          </svg>
+          <div class="lens" id="lens" hidden><svg id="lensSvg" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#dg-root"/></svg></div>
+          <div class="mini" id="mini" hidden title="Vista general: hacé clic para ir a esa zona"><svg id="miniSvg" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#dg-root"/><rect id="miniCam"/></svg></div>
+          <div class="hint" id="hint" hidden></div>
+        </div>
+        <aside id="aside" class="aside" aria-live="polite" aria-label="Detalle"></aside>
+      </section>
+    </section>
+  </main>
+</div>
+
+<!-- diálogo reutilizable (nueva carpeta, renombrar, confirmar) -->
+<dialog id="dlg" class="dlg" aria-labelledby="dlgTitulo">
+  <form method="dialog" id="dlgForm" novalidate>
+    <h2 id="dlgTitulo"></h2>
+    <p id="dlgTexto"></p>
+    <div class="field" id="dlgCampo" hidden>
+      <label for="dlgInput" id="dlgLabel"></label>
+      <input id="dlgInput" class="input" autocomplete="off" maxlength="150">
+      <p class="err" id="dlgErr" role="alert"></p>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn" value="cancelar" type="button" id="dlgCancelar">Cancelar</button>
+      <button class="btn btn-primary" value="ok" id="dlgOk">Aceptar</button>
+    </div>
+  </form>
+</dialog>
+<input type="file" id="fileIn" accept=".bpm,.bpmn,.xpdl" multiple hidden>
+<div id="drop" class="drop" hidden><div id="dropTxt">Soltá los archivos para subirlos</div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"><span id="toastTxt"></span><button class="iconbtn" id="toastX" aria-label="Cerrar aviso"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+
+<script src="config.js"></script>
+<script src="js/bpm.js" defer></script>
+<script src="js/visor.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
