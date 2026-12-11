@@ -24,7 +24,8 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{height:100%}
+html{height:100%}
+body[data-pantalla="visor"]{height:100dvh}
 body{margin:0;font-family:var(--font);color:var(--tinta);background:var(--fondo);font-size:16px;line-height:1.5;display:flex;flex-direction:column;min-height:100dvh;-webkit-tap-highlight-color:transparent}
 button,select,input{font:inherit;color:inherit}
 button{touch-action:manipulation}
@@ -76,7 +77,12 @@ a{color:var(--azul)}
 .check{display:flex;gap:10px;align-items:center;margin:4px 0 20px;cursor:pointer;font-size:15px;min-height:32px}
 .check input{width:20px;height:20px;accent-color:var(--azul);margin:0}
 .login-help{margin:18px 0 0;text-align:center;font-size:14px;color:var(--tinta-2)}
-.login-foot{position:relative;z-index:1;margin-top:20px;color:#d6e6f5;font-size:14px;text-align:center;display:flex;gap:8px;align-items:center;justify-content:center}
+/* versículo del día */
+.verso-dia{position:relative;z-index:1;width:min(440px,100%);margin:22px auto 0;padding:0 8px;text-align:center;color:#e3eefa}
+.verso-dia blockquote{margin:0;font-style:italic;font-size:15.5px;line-height:1.55;text-wrap:balance}
+.verso-dia blockquote::before{content:"“";display:block;height:22px;font:700 40px/1 Georgia,serif;color:var(--celeste);opacity:.9}
+.verso-dia figcaption{margin-top:6px;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--celeste-200)}
+.login-foot{position:relative;z-index:1;margin-top:16px;color:#d6e6f5;font-size:14px;text-align:center;display:flex;gap:8px;align-items:center;justify-content:center}
 
 /* ---------- cabecera ---------- */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px 20px;padding:10px 24px 13px;background:#fff;min-height:var(--top-h)}
@@ -122,6 +128,23 @@ a{color:var(--azul)}
 .menu hr{border:0;border-top:1px solid var(--borde);margin:6px 0}
 
 main{flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* ---------- pie ---------- */
+.firma{flex:none;margin-top:auto;display:block;padding:8px 16px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--borde);background:#fff;color:var(--tinta-2);font-size:13px;line-height:1.3;text-align:center}
+.firma b{color:var(--azul)}
+.hanko{display:inline-block;vertical-align:1px;margin-left:3px;padding:2px 5px 1px;border-radius:5px;background:#b8322a;color:#fff;font:700 12px/1.25 "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP","Noto Serif JP","MS Mincho",serif;letter-spacing:.06em;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);transform:rotate(-4deg)}
+body[data-pantalla="login"] .firma,body[data-pantalla="sinconfig"] .firma{background:var(--azul);border-top-color:rgba(255,255,255,.14);color:#cfe0f1}
+body[data-pantalla="login"] .firma b,body[data-pantalla="sinconfig"] .firma b{color:#fff}
+body[data-pantalla="cargando"] .firma{visibility:hidden}
+
+/* ---------- globo con un versículo ---------- */
+.globo{position:fixed;z-index:65;width:max-content;max-width:min(300px,calc(100vw - 24px));padding:12px 14px 10px;background:#fff;border:1px solid var(--azul-100);border-radius:16px 16px 16px 4px;box-shadow:var(--sombra-alta);color:var(--tinta);font-size:14px;line-height:1.45;pointer-events:none;transform-origin:0 100%;animation:globo-in .4s cubic-bezier(.2,.9,.3,1.15) both}
+.globo p{margin:0;font-style:italic}
+.globo .ref{display:block;margin-top:6px;font-size:12px;font-weight:700;color:var(--azul)}
+.globo.izq{border-radius:16px 16px 4px 16px;transform-origin:100% 100%}
+.globo.abajo{border-radius:4px 16px 16px 16px;transform-origin:0 0}
+.globo.abajo.izq{border-radius:16px 4px 16px 16px;transform-origin:100% 0}
+@keyframes globo-in{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
 
 /* ---------- explorador ---------- */
 .wrap{width:100%;max-width:1200px;margin:0 auto;padding:24px 24px 64px}
@@ -462,6 +485,7 @@ dialog.dlg[open]{animation:dlgin .18s ease-out}
   .vbar{padding:10px 16px}
   .tabs{width:100%}
   .tab{flex:1;justify-content:center;padding:0 10px}
+  body[data-pantalla="visor"]{height:auto}
   .workspace{grid-template-columns:1fr}
   .stage{height:64dvh;min-height:360px}
   body[data-vista="pasos"] .stage{height:48dvh;min-height:300px}
@@ -492,7 +516,7 @@ dialog.dlg[open]{animation:dlgin .18s ease-out}
 @media print{
   @page{size:A3 landscape;margin:10mm}
   body{height:auto!important;overflow:visible!important;display:block;background:#fff}
-  .top,.vbar,.aside,.toolbar,.hint,.mini,.lens,.skip,.toast,.drop{display:none!important}
+  .top,.vbar,.aside,.toolbar,.hint,.mini,.lens,.skip,.toast,.drop,.firma,.globo{display:none!important}
   .print-head{display:flex;align-items:center;gap:16px;margin-bottom:8px}
   .print-head img{height:36px}
   .print-head b{font-size:18px;color:var(--azul)}

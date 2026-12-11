@@ -131,6 +131,13 @@ que tocar GitHub.
 Límites: archivos de hasta 20 MB; si la carpeta crece a miles de archivos, la primera lectura puede tardar
 unos segundos (después queda guardada y se renueva sola cada 10 minutos).
 
+## Versículos
+
+- En la pantalla de ingreso se muestra un versículo distinto cada día.
+- Ya dentro del sitio, si el mouse queda quieto 2 minutos aparece un globo chiquito con un versículo
+  (distinto cada vez) que desaparece al mover el mouse. En celulares y tabletas no aparece.
+- La lista está en [`web/js/versiculos.js`](web/js/versiculos.js).
+
 ## Desarrollo local
 
 No hace falta Google para probar: `dev/simulador.mjs` ejecuta el mismo `Code.gs` en Node usando una carpeta
@@ -158,3 +165,11 @@ apps-script/         servicio de datos (Google Apps Script)
 dev/                 simulador y pruebas
 .github/workflows/   publicación en GitHub Pages
 ```
+
+## Créditos
+
+Desarrollado por Rolando Yokoyama 横山.
+
+Texto bíblico tomado de la Reina-Valera © 1960 Sociedades Bíblicas en América Latina; © renovado 1988
+Sociedades Bíblicas Unidas. Utilizado con permiso. Reina-Valera 1960™ es una marca registrada de la
+American Bible Society y puede ser usada solamente bajo licencia.

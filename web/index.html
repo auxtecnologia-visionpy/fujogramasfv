@@ -41,6 +41,10 @@
         <p class="login-help">¿No tenés usuario u olvidaste tu contraseña?<br>Pedíselo a un administrador del sistema.</p>
       </form>
     </div>
+    <figure class="verso-dia" id="versoDia" hidden>
+      <blockquote id="versoTxt"></blockquote>
+      <figcaption id="versoRef"></figcaption>
+    </figure>
     <p class="login-foot"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Acceso restringido al personal autorizado</p>
   </div>
 </section>
@@ -127,6 +131,12 @@
   </main>
 </div>
 
+<!-- ============ Pie ============ -->
+<footer class="firma">Desarrollado por <b>Rolando Yokoyama</b> <span class="hanko" lang="ja" title="Yokoyama">横山</span></footer>
+
+<!-- Globo con un versículo (aparece con el mouse quieto 2 minutos) -->
+<div id="globo" class="globo" role="note" hidden><p id="globoTxt"></p><span class="ref" id="globoRef"></span></div>
+
 <!-- diálogo reutilizable (nueva carpeta, renombrar, confirmar) -->
 <dialog id="dlg" class="dlg" aria-labelledby="dlgTitulo">
   <form method="dialog" id="dlgForm" novalidate>
@@ -151,5 +161,6 @@
 <script src="js/bpm.js" defer></script>
 <script src="js/visor.js" defer></script>
 <script src="js/app.js" defer></script>
+<script src="js/versiculos.js" defer></script>
 </body>
 </html>
